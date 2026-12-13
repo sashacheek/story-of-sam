@@ -191,20 +191,31 @@ export class UI extends BaseScene {
     // UI.js - inside dragend
     this.input.on("dragend", (pointer, item, dropped) => {
       const activeScenes = this.scene.manager.getScenes(true);
+      const itemBounds = item.getBounds();
 
       activeScenes.forEach((scene) => {
         scene.children.list.forEach((obj) => {
           if (obj._onDropAction) {
-            const itemBounds = item.getBounds();
-            const objBounds = obj.getBounds();
+            let objBounds;
 
-            // console.log('Dragged item bounds:', itemBounds);
-            // console.log('Target bounds:', objBounds);
+            if (typeof obj.getBounds === "function") {
+              objBounds = obj.getBounds();
+            } else if (obj.input?.hitArea instanceof Phaser.Geom.Polygon) {
+              objBounds = Phaser.Geom.Polygon.GetAABB(obj.input.hitArea);
+            } else if (obj.input?.hitArea instanceof Phaser.Geom.Rectangle) {
+              objBounds = obj.input.hitArea;
+            } else {
+              objBounds = new Phaser.Geom.Rectangle(
+                obj.x || 0,
+                obj.y || 0,
+                1,
+                1,
+              );
+            }
 
             if (
               Phaser.Geom.Intersects.RectangleToRectangle(itemBounds, objBounds)
             ) {
-              // console.log('INTERSECT with', obj.texture?.key || obj.name);
               obj._onDropAction(item, obj);
             }
           }

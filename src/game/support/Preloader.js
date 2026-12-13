@@ -94,45 +94,22 @@ export class Preloader extends Scene {
       "navigation_buttons/engineer_to_rear.png",
     );
     this.load.image("rear_to_main", "navigation_buttons/rear_to_main.PNG");
-    this.load.image(
-      "rear_to_engineer",
-      "navigation_buttons/rear_to_engineer.PNG",
-    );
-    this.load.image(
-      "rear_to_storage",
-      "navigation_buttons/rear_to_storage.PNG",
-    );
-    this.load.image(
-      "rear_to_storage_draggable",
-      "navigation_buttons/rear_to_storage_draggable.PNG",
-    );
     // this.load.image(
-    //   "main_to_research",
-    //   "navigation_buttons/main_to_research.PNG",
+    //   "rear_to_engineer",
+    //   "navigation_buttons/rear_to_engineer.PNG",
     // );
     // this.load.image(
-    //   "main_to_bathroom",
-    //   "navigation_buttons/main_to_bathroom.PNG",
+    //   "rear_to_storage",
+    //   "navigation_buttons/rear_to_storage.PNG",
     // );
     // this.load.image(
-    //   "main_to_bunkers",
-    //   "navigation_buttons/main_to_bunkers.PNG",
+    //   "rear_to_storage_draggable",
+    //   "navigation_buttons/rear_to_storage_draggable.PNG",
     // );
-    // this.load.image(
-    //   "main_to_cafeteria",
-    //   "navigation_buttons/main_to_cafeteria.PNG",
-    // );
-    // this.load.image(
-    //   "main_to_restricted",
-    //   "navigation_buttons/main_to_restricted.PNG",
-    // );
-    // this.load.image("main_to_bo", "navigation_buttons/main_to_bo.PNG");
+
     this.load.image("bo_to_main", "navigation_buttons/bo_to_main.PNG");
     this.load.image("main_to_rear", "navigation_buttons/main_to_rear.PNG");
-    // this.load.image(
-    //   "main_to_rear_old",
-    //   "navigation_buttons/main_to_rear_old.PNG",
-    // );
+
     this.load.image(
       "storage_to_rear",
       "navigation_buttons/storage_to_rear.PNG",
@@ -263,8 +240,8 @@ export class Preloader extends Scene {
 
   create() {
     // DEBUG
-    this.registry.set("skipIntro", false);
-    this.registry.set("skipPhaseOne", true);
+    this.registry.set("skipIntro", true);
+    this.registry.set("skipPhaseOne", false);
     this.registry.set("noMusic", true);
 
     // Phase 1

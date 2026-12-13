@@ -9,8 +9,9 @@ function makeButton(
   x = SceneState.getScene().gameCenterX,
   y = SceneState.getScene().gameCenterY,
   force = false,
+  rotate = 0,
 ) {
-  const button = SceneState.getScene().add.image(x, y, img);
+  const button = SceneState.getScene().add.image(x, y, img).setAngle(rotate);
   button.setAlpha(alpha);
   button.setInteractive({ pixelPerfect: true });
   button.on("pointerdown", () => {
@@ -131,8 +132,16 @@ function addEnergyCellUI() {
   ui.addEnergyCell();
 }
 
-function canDrop(dropped_on_item, action) {
-  dropped_on_item.setInteractive({ dropZone: true });
+function canDrop(dropped_on_item, action, area = false) {
+  if (area) {
+    dropped_on_item.setInteractive({
+      hitArea: new Phaser.Geom.Polygon(area),
+      hitAreaCallback: Phaser.Geom.Polygon.Contains,
+      dropZone: true,
+    });
+  } else {
+    dropped_on_item.setInteractive({ dropZone: true });
+  }
   dropped_on_item._onDropAction = action;
 }
 

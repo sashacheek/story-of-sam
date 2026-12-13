@@ -8,12 +8,42 @@ export class StorageCloset extends BaseScene {
 
   create() {
     this.createBase("storage_closet", "Storage Closet");
-    const storage_to_rear = this.buttontool.makeButton(
-      "storage_to_rear",
+    // const storage_to_rear = this.buttontool.makeButton(
+    //   "storage_to_rear",
+    //   () => this.moveLocation("RearDeck"),
+    //   1,
+    // );
+    // this.buttontool.makeHover(storage_to_rear, "Rear Sector", 1090, 815);
+
+    this.rear_container = this.add.container(1265, 1000);
+    // this.rear_container.add()
+    const rear_deck = this.buttontool.makeButton(
+      "main_to_rear",
       () => this.moveLocation("RearDeck"),
       1,
+      false,
+      0,
+      0,
     );
-    this.buttontool.makeHover(storage_to_rear, "Rear Sector", 1090, 815);
+    this.rear_container.add(rear_deck);
+
+    const rear_text = this.buttontool.makeHover(
+      rear_deck,
+      "Rear Sector",
+      -155,
+      -135,
+    );
+
+    this.rear_container.add(rear_text);
+
+    this.tweens.add({
+      targets: this.rear_container,
+      y: 975,
+      duration: 1000,
+      ease: "Sine.easeInOut",
+      yoyo: true,
+      repeat: -1,
+    });
 
     // Items
     // memory card
@@ -59,18 +89,18 @@ export class StorageCloset extends BaseScene {
     );
 
     // bucket
-    if (!this.registry.get("collected_bucket")) {
-      const bucket = this.buttontool.makeButton(
-        "storage_bucket",
-        () =>
-          this.buttontool.collectItem(
-            bucket,
-            "inv_bucket",
-            "collected_bucket",
-            "(Sam): There's a bucket here",
-          ),
-        1,
-      );
-    }
+    // if (!this.registry.get("collected_bucket")) {
+    //   const bucket = this.buttontool.makeButton(
+    //     "storage_bucket",
+    //     () =>
+    //       this.buttontool.collectItem(
+    //         bucket,
+    //         "inv_bucket",
+    //         "collected_bucket",
+    //         "(Sam): There's a bucket here",
+    //       ),
+    //     1,
+    //   );
+    // }
   }
 }
