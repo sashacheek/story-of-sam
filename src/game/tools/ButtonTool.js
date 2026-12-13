@@ -25,6 +25,52 @@ function makeButton(
   return button;
 }
 
+function makeButtonArea(
+  area,
+  action,
+  alpha = 0.001,
+  flag = false,
+  x = SceneState.getScene().gameCenterX,
+  y = SceneState.getScene().gameCenterY,
+  force = false,
+) {
+  // const area = [
+  //   { x: 1920, y: 170 },
+  //   { x: 1755, y: 90 },
+  //   { x: 1755, y: 600 },
+  //   { x: 1920, y: 730 },
+  // ];
+
+  //   const points = [0, 0, 120, 0, 160, 80, 40, 100];
+  // const polyShape = new Phaser.Geom.Polygon(points);
+  // const polyObject = this.add.polygon(200, 150, points, 0x3b82f6);
+
+  // polyObject.setInteractive(polyShape, Phaser.Geom.Polygon.Contains);
+
+  // polyObject.on('pointerdown', (pointer) => {
+  //   console.log('Clicked polygon at:', pointer.worldX, pointer.worldY);
+  // });
+
+  const button = SceneState.getScene().add.graphics();
+  button.fillStyle(0x222222, 1);
+  button.lineStyle(2, 0x00ff00, 1);
+  button.fillPoints(area, true, true);
+  button.setAlpha(alpha);
+  // button.setInteractive({ pixelPerfect: true });
+
+  const hitArea = new Phaser.Geom.Polygon(area);
+  button.setInteractive(hitArea, Phaser.Geom.Polygon.Contains);
+  button.on("pointerdown", () => {
+    if (SceneState.getScene().registry.get("frozen") != true || force == true) {
+      action();
+    }
+  });
+  if (flag) {
+    SceneState.getScene().registry.set(flag, true);
+  }
+  return button;
+}
+
 function makeHover(area, text, x, y) {
   const name = SceneState.getScene().add.text(x, y, text, {
     fontFamily: "Walter Turncoat",
@@ -48,6 +94,7 @@ function makeHover(area, text, x, y) {
       ease: "Quad.easeOut",
     });
   });
+  return name;
 }
 
 function collectItem(item = "", inv_item, flag, text = "") {
@@ -91,6 +138,7 @@ function canDrop(dropped_on_item, action) {
 
 export {
   makeButton,
+  makeButtonArea,
   makeHover,
   collectItem,
   canDrop,

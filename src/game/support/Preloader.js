@@ -28,55 +28,6 @@ export class Preloader extends Scene {
   preload() {
     this.load.setPath("assets");
 
-    // videos
-    // this.load.video("credits_vid", "prototype_videos/credits_vid.mp4");
-    // this.load.video("intro", "prototype_videos/intro.mp4");
-    // this.load.video("storage_error", "prototype_videos/storage_error.mp4");
-    // this.load.video("storage_screw", "prototype_videos/storage_screw.mp4");
-    // this.load.video("unlock_storage", "prototype_videos/unlock_storage.mp4");
-    // this.load.video("memory_1", "prototype_videos/memory_1.mp4");
-    // this.load.video("placeholder", "prototype_videos/sample_video.mp4");
-    // this.load.video(
-    //   "attempt_steal_pass",
-    //   "prototype_videos/attempt_steal_pass.mp4",
-    // );
-    // this.load.video(
-    //   "attempt_steal_metal",
-    //   "prototype_videos/attempt_steal_metal.mp4",
-    // );
-
-    // this.load.video("card1_1", "prototype_videos/card1_1.mp4");
-    // this.load.video("card1_2", "prototype_videos/card1_2.mp4");
-    // this.load.video("card1_3", "prototype_videos/card1_3.mp4");
-    // this.load.video("card1_4", "prototype_videos/card1_4.mp4");
-    // this.load.video("card1_5", "prototype_videos/card1_5.mp4");
-
-    // this.load.video("intro_1", "prototype_videos/intro_1.mp4");
-    // this.load.video("intro_2", "prototype_videos/intro_2.mp4");
-    // this.load.video("intro_3", "prototype_videos/intro_3.mp4");
-    // this.load.video("intro_4", "prototype_videos/intro_4.mp4");
-    // this.load.video("intro_5", "prototype_videos/intro_5.mp4");
-    // this.load.video("intro_6", "prototype_videos/intro_6.mp4");
-
-    // this.load.video(
-    //   "lead_ra_leaves_1",
-    //   "prototype_videos/lead_ra_leaves_1.mp4",
-    // );
-    // this.load.video(
-    //   "lead_ra_leaves_2",
-    //   "prototype_videos/lead_ra_leaves_2.mp4",
-    // );
-    // this.load.video(
-    //   "lead_ra_leaves_3",
-    //   "prototype_videos/lead_ra_leaves_3.mp4",
-    // );
-    // this.load.video(
-    //   "lead_ra_leaves_4",
-    //   "prototype_videos/lead_ra_leaves_4.mp4",
-    // );
-
-    // this.load.video("open_leg", "prototype_videos/open_leg.mp4");
-
     // Images
 
     // areas
@@ -155,29 +106,33 @@ export class Preloader extends Scene {
       "rear_to_storage_draggable",
       "navigation_buttons/rear_to_storage_draggable.PNG",
     );
-    this.load.image(
-      "main_to_research",
-      "navigation_buttons/main_to_research.PNG",
-    );
-    this.load.image(
-      "main_to_bathroom",
-      "navigation_buttons/main_to_bathroom.PNG",
-    );
-    this.load.image(
-      "main_to_bunkers",
-      "navigation_buttons/main_to_bunkers.PNG",
-    );
-    this.load.image(
-      "main_to_cafeteria",
-      "navigation_buttons/main_to_cafeteria.PNG",
-    );
-    this.load.image(
-      "main_to_restricted",
-      "navigation_buttons/main_to_restricted.PNG",
-    );
-    this.load.image("main_to_bo", "navigation_buttons/main_to_bo.PNG");
+    // this.load.image(
+    //   "main_to_research",
+    //   "navigation_buttons/main_to_research.PNG",
+    // );
+    // this.load.image(
+    //   "main_to_bathroom",
+    //   "navigation_buttons/main_to_bathroom.PNG",
+    // );
+    // this.load.image(
+    //   "main_to_bunkers",
+    //   "navigation_buttons/main_to_bunkers.PNG",
+    // );
+    // this.load.image(
+    //   "main_to_cafeteria",
+    //   "navigation_buttons/main_to_cafeteria.PNG",
+    // );
+    // this.load.image(
+    //   "main_to_restricted",
+    //   "navigation_buttons/main_to_restricted.PNG",
+    // );
+    // this.load.image("main_to_bo", "navigation_buttons/main_to_bo.PNG");
     this.load.image("bo_to_main", "navigation_buttons/bo_to_main.PNG");
     this.load.image("main_to_rear", "navigation_buttons/main_to_rear.PNG");
+    // this.load.image(
+    //   "main_to_rear_old",
+    //   "navigation_buttons/main_to_rear_old.PNG",
+    // );
     this.load.image(
       "storage_to_rear",
       "navigation_buttons/storage_to_rear.PNG",
@@ -309,7 +264,7 @@ export class Preloader extends Scene {
   create() {
     // DEBUG
     this.registry.set("skipIntro", false);
-    this.registry.set("skipPhaseOne", false);
+    this.registry.set("skipPhaseOne", true);
     this.registry.set("noMusic", true);
 
     // Phase 1
@@ -358,29 +313,19 @@ export class Preloader extends Scene {
     )) {
       this.registry.set(flag, false);
     }
-    // const ui = SceneState.getScene().scene.get("UI");
-    this.scene.launch("UI", {
-      initialCard: "ui_bot_1",
-      memoryCardNum: 1,
-      cellsNum: 0,
-    });
-    // console.log(ui);
 
     if (!this.registry.get("noMusic")) {
       this.scene.launch("MusicScene");
     }
-    // document.fonts.load('10pt "Walter Turncoat"').then(() => {
-    //   if (this.registry.get("skipIntro") || this.registry.get("skipPhaseOne")) {
-    //     this.scene.start("MainHallway");
-    //   } else {
-    //     this.scene.start("MainMenu");
-    //     // this.scene.start("ResearchGame");
-    //   }
-    // });
     Promise.all([
       document.fonts.load('10pt "Walter Turncoat"'),
-      document.fonts.load('24pt "Saira Extra Condensed"'), // Replace with your second font
+      document.fonts.load('24pt "Saira Extra Condensed"'),
     ]).then(() => {
+      this.scene.launch("UI", {
+        initialCard: "ui_bot_1",
+        memoryCardNum: 1,
+        cellsNum: 0,
+      });
       if (this.registry.get("skipIntro") || this.registry.get("skipPhaseOne")) {
         this.scene.start("MainHallway");
       } else {

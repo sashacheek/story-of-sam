@@ -6,7 +6,6 @@ if [ "$#" -ne 1 ]; then
 fi
 echo "starting"
 curpath=$(pwd)
-echo $curpath
 . "${curpath}/.env"
 npm run build
 cp -r $startpath $distpath
