@@ -168,34 +168,7 @@ export class Preloader extends Scene {
       "ui/objectives_expand_spritesheet.json",
     );
 
-    //clock game
-    for (let i = 1; i <= 21; i++) {
-      this.load.image(`clock_${i}`, `clock_game/${i}.PNG`);
-    }
-    this.load.image("clock_numbers", "clock_game/numbers.png");
-
-    this.load.image("node_conn_1-2", "clock_game/node_connections/1-2.png");
-    this.load.image("node_conn_1-13", "clock_game/node_connections/1-13.png");
-    this.load.image("node_conn_2-10", "clock_game/node_connections/2-10.png");
-    this.load.image("node_conn_3-4", "clock_game/node_connections/3-4.png");
-    this.load.image("node_conn_4-5", "clock_game/node_connections/4-5.png");
-    this.load.image("node_conn_4-8", "clock_game/node_connections/4-8.png");
-    this.load.image("node_conn_6-7", "clock_game/node_connections/6-7.png");
-    this.load.image("node_conn_7-8", "clock_game/node_connections/7-8.png");
-    this.load.image("node_conn_7-21", "clock_game/node_connections/7-21.png");
-    this.load.image("node_conn_9-10", "clock_game/node_connections/9-10.png");
-    this.load.image("node_conn_10-11", "clock_game/node_connections/10-11.png");
-    this.load.image("node_conn_10-18", "clock_game/node_connections/10-18.png");
-    this.load.image("node_conn_12-13", "clock_game/node_connections/12-13.png");
-    this.load.image("node_conn_12-20", "clock_game/node_connections/12-20.png");
-    this.load.image("node_conn_13-14", "clock_game/node_connections/13-14.png");
-    this.load.image("node_conn_15-16", "clock_game/node_connections/15-16.png");
-    this.load.image("node_conn_16-19", "clock_game/node_connections/16-19.png");
-    this.load.image("node_conn_17-18", "clock_game/node_connections/17-18.png");
-    this.load.image("node_conn_18-19", "clock_game/node_connections/18-19.png");
-    this.load.image("node_conn_20-21", "clock_game/node_connections/20-21.png");
-
-    // research game
+    //   // research game
 
     this.load.image(
       "research_game_background",
@@ -236,6 +209,9 @@ export class Preloader extends Scene {
     this.load.image("rg_filled_7", "research_game/filled_7.png");
     this.load.image("rg_filled_8", "research_game/filled_8.png");
     this.load.image("rg_submit", "research_game/rg_submit.png");
+
+    // sounds
+    this.load.audio("keyboard", "audio/keyboard3.mp3");
   }
 
   create() {

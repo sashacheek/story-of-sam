@@ -2,6 +2,20 @@ import * as SceneState from "../support/SceneState";
 import * as uitool from "./UITool";
 
 function animateText(target, speedInMs = 24, delayMs = 100) {
+  // start audio
+  // this.load.audio("bgm", "assets/audio/music.mp3");
+  const audio = SceneState.getScene().sound.add("keyboard", {
+    loop: true,
+    volume: 0.2,
+  });
+  audio.play();
+
+  // this.music = this.sound.add("bgm", {
+  //   loop: true,
+  //   volume: 0.2,
+  // });
+  // this.music.play();
+
   let message = target.text;
 
   const invisibleMessage = message.replace(/[^ ]/g, " "); // keeps spaces
@@ -12,6 +26,7 @@ function animateText(target, speedInMs = 24, delayMs = 100) {
   if (!scene) {
     console.warn("animateText: target has no scene");
     target.text = message;
+    audio.destroy();
     return Promise.resolve();
   }
 
@@ -31,6 +46,7 @@ function animateText(target, speedInMs = 24, delayMs = 100) {
           if (!target || !target.scene) {
             timer.destroy();
             finished = true;
+            audio.destroy();
             return resolve();
           }
           // show background img
@@ -41,6 +57,7 @@ function animateText(target, speedInMs = 24, delayMs = 100) {
           if (visibleText.length >= message.length) {
             timer.destroy();
             finished = true;
+            audio.destroy();
             resolve();
           }
         },
@@ -53,6 +70,7 @@ function animateText(target, speedInMs = 24, delayMs = 100) {
       if (timer) timer.destroy();
       target.text = message;
       finished = true;
+      audio.destroy();
       resolve();
     };
   });

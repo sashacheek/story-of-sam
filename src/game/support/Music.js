@@ -14,7 +14,7 @@ export class Music extends Scene {
     // Prevent double-playing if scene restarts
     if (!this.sound.get("bgm")) {
       this.music = this.sound.add("bgm", {
-        loop: true,
+        // loop: true,
         volume: 0.2,
       });
       this.music.play();

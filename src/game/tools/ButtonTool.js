@@ -35,23 +35,6 @@ function makeButtonArea(
   y = SceneState.getScene().gameCenterY,
   force = false,
 ) {
-  // const area = [
-  //   { x: 1920, y: 170 },
-  //   { x: 1755, y: 90 },
-  //   { x: 1755, y: 600 },
-  //   { x: 1920, y: 730 },
-  // ];
-
-  //   const points = [0, 0, 120, 0, 160, 80, 40, 100];
-  // const polyShape = new Phaser.Geom.Polygon(points);
-  // const polyObject = this.add.polygon(200, 150, points, 0x3b82f6);
-
-  // polyObject.setInteractive(polyShape, Phaser.Geom.Polygon.Contains);
-
-  // polyObject.on('pointerdown', (pointer) => {
-  //   console.log('Clicked polygon at:', pointer.worldX, pointer.worldY);
-  // });
-
   const button = SceneState.getScene().add.graphics();
   button.fillStyle(0x222222, 1);
   button.lineStyle(2, 0x00ff00, 1);
@@ -70,6 +53,29 @@ function makeButtonArea(
     SceneState.getScene().registry.set(flag, true);
   }
   return button;
+}
+
+function makeButtonCircle(
+  circle,
+  action,
+  alpha = 0.001,
+  flag = false,
+  x = SceneState.getScene().gameCenterX,
+  y = SceneState.getScene().gameCenterY,
+  force = false,
+) {
+  circle.setAlpha(alpha);
+  circle.setInteractive();
+  circle.on("pointerdown", () => {
+    if (SceneState.getScene().registry.get("frozen") != true || force == true) {
+      action();
+    }
+    // action();
+  });
+  if (flag) {
+    SceneState.getScene().registry.set(flag, true);
+  }
+  return circle;
 }
 
 function makeHover(area, text, x, y) {
@@ -148,6 +154,7 @@ function canDrop(dropped_on_item, action, area = false) {
 export {
   makeButton,
   makeButtonArea,
+  makeButtonCircle,
   makeHover,
   collectItem,
   canDrop,
