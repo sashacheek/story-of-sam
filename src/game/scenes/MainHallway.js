@@ -27,7 +27,16 @@ export class MainHallway extends BaseScene {
         this.registry.set("shown_access_denied", true);
         this.vidtool.vidText("assets/prototype_videos/sample_video.mp4", text);
       } else {
-        this.texttool.frozenText(text);
+        const audio = this.sound.add("keycard_deny", {
+          volume: 0.4,
+        });
+        audio.once("complete", (soundInstance) => {
+          this.time.delayedCall(300, () => {
+            this.texttool.frozenText(text);
+          });
+        });
+
+        audio.play();
       }
     };
 
@@ -37,7 +46,7 @@ export class MainHallway extends BaseScene {
     // this.rear_container.add()
     const rear_deck = this.buttontool.makeButton(
       "main_to_rear",
-      () => this.moveLocation("RearDeck"),
+      () => this.moveLocation("RearDeck", false),
       1,
       false,
       0,

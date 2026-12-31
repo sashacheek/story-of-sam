@@ -13,7 +13,7 @@ export class RearDeck extends BaseScene {
     // this.rear_container.add()
     const rear_deck = this.buttontool.makeButton(
       "main_to_rear",
-      () => this.moveLocation("MainHallway"),
+      () => this.moveLocation("MainHallway", false),
       1,
       false,
       0,

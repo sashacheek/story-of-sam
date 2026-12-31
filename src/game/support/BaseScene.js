@@ -63,7 +63,15 @@ export class BaseScene extends Scene {
     return image;
   }
 
-  moveLocation(location) {
+  moveLocation(location, sound = true) {
+    if (sound) {
+      const audio = this.sound.add("keycard_allow", {
+        volume: 0.6,
+      });
+
+      audio.play();
+    }
+
     const ui = this.scene.get("UI");
     ui.fadeOut(150);
 

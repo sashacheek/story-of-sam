@@ -190,9 +190,11 @@ export class MainMenu extends BaseScene {
       },
     });
 
-    this.makeMenuButton(1080, 695, "Play", () => this.moveLocation("Game"));
+    this.makeMenuButton(1080, 695, "Play", () =>
+      this.moveLocation("Game", false),
+    );
     this.makeMenuButton(1080, 920, "Credits", () =>
-      this.moveLocation("Credits"),
+      this.moveLocation("Credits", false),
     );
   }
 }

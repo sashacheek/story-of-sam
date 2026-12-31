@@ -32,7 +32,7 @@ export class Intro extends BaseScene {
         "You: I can't remember a thing... what happened to me?",
       ],
       () => {
-        this.moveLocation("EngineerRoom");
+        this.moveLocation("EngineerRoom", false);
       },
     );
   }

@@ -11,7 +11,7 @@ export class Credits extends BaseScene {
     vid.play(true);
     const nav = this.buttontool.makeButton(
       "credits_to_menu",
-      () => this.moveLocation("MainMenu"),
+      () => this.moveLocation("MainMenu", false),
       1,
     );
   }

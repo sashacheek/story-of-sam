@@ -21,7 +21,7 @@ export class ResearchGame extends BaseScene {
 
     let back = this.buttontool.makeButton(
       "credits_to_menu",
-      () => this.moveLocation("Research"),
+      () => this.moveLocation("Research", false),
       1,
     );
     back.setDepth(30);
@@ -370,7 +370,7 @@ export class ResearchGame extends BaseScene {
                     ],
                     () => {
                       this.registry.set("frozen", false);
-                      this.moveLocation("Research");
+                      this.moveLocation("Research", false);
                     },
                   );
                 }
@@ -385,7 +385,7 @@ export class ResearchGame extends BaseScene {
                     () => {
                       this.registry.set("frozen", false);
                       this.registry.set("researchGameWon", true);
-                      this.moveLocation("Research");
+                      this.moveLocation("Research", false);
                     },
                     true,
                   );

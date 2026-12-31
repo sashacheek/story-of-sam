@@ -9,17 +9,31 @@ export class BotOffice extends BaseScene {
 
   create() {
     this.createBase("bot_office", "Bot Office");
-    const main_hallway = this.buttontool.makeButton("bo_to_main", () =>
-      this.moveLocation("MainHallway"),
+
+    const main_hallway = this.buttontool.makeButtonArea(
+      [
+        { x: 161, y: 770 }, // top right
+        { x: 0, y: 774 }, // top left
+        { x: 0, y: 1005 }, // bottom left
+        { x: 161, y: 965 }, // bottom right
+      ],
+      () => this.moveLocation("MainHallway"),
     );
-    this.buttontool.makeHover(main_hallway, "Main Corridor", 60, 820);
+
+    this.buttontool.makeHover(main_hallway, "Main Corridor", 50, 840);
 
     // Energy cells bot
-    this.energy_bot = this.buttontool.makeButton("coin_bot", () =>
-      this.texttool.frozenTexts([
-        "Bot: Hey, you! You're one of the new bots, right? Sam, was it?",
-        "Bot: I'm working on a little side project but I need 10 energy cells for it.\nCould you gather them for me? I'll give you something special if you do.",
-      ]),
+    this.energy_bot = this.buttontool.makeButton(
+      "coin_bot",
+      () =>
+        this.texttool.frozenTexts([
+          "Bot: Hey, you! You're one of the new bots, right? Sam, was it?",
+          "Bot: I'm working on a little side project but I need 10 energy cells for it.\nCould you gather them for me? I'll give you something special if you do.",
+        ]),
+      undefined,
+      null,
+      960,
+      838,
     );
 
     // Lead bot
@@ -38,44 +52,58 @@ export class BotOffice extends BaseScene {
     };
 
     if (!this.registry.get("collected_memory_card_1")) {
-      this.buttontool.makeButton("lead_bot", () => {
-        // this.buttontool.addCardUI("", "ui_bot_2");
-        this.texttool.frozenText(
-          "Lead Bot: Where is the Lead Research Assisstant? I need some very\nimportant files from him.",
-        );
-      });
+      this.buttontool.makeButton(
+        "lead_bot",
+        () => {
+          // this.buttontool.addCardUI("", "ui_bot_2");
+          this.texttool.frozenText(
+            "Lead Bot: Where is the Lead Research Assisstant? I need some very\nimportant files from him.",
+          );
+        },
+        undefined,
+        null,
+        1545,
+        459,
+      );
     } else {
       this.buttontool.makeButton("lead_bot", () => unlockResearch());
     }
 
     // clock
-    this.buttontool.makeButton("clock_wires", () => {
-      if (!this.registry.get("tripped_bot")) {
-        this.texttool.frozenTexts(
-          [
-            "There is a panel on the wall with wires leading to the clock.",
-            "I think I could hack into this and scramble the clock without anybody\nseeing.",
-          ],
-          () =>
-            this.buttontool.makeButton(
-              "hack_clock",
-              () => {
-                this.registry.set("frozen", false);
-                this.moveLocation("ClockPuzzle");
-              },
-              1,
-              undefined,
-              undefined,
-              undefined,
-              true,
-            ),
-        );
-      } else {
-        // take to clock game
-        // clock game will check flag to show completion and stop being interactible
-        this.moveLocation("ClockPuzzle");
-      }
-    });
+    this.buttontool.makeButton(
+      "clock_wires",
+      () => {
+        if (!this.registry.get("tripped_bot")) {
+          this.texttool.frozenTexts(
+            [
+              "There is a panel on the wall with wires leading to the clock.",
+              "I think I could hack into this and scramble the clock without anybody\nseeing.",
+            ],
+            () =>
+              this.buttontool.makeButton(
+                "hack_clock",
+                () => {
+                  this.registry.set("frozen", false);
+                  this.moveLocation("ClockPuzzle", false);
+                },
+                1,
+                undefined,
+                undefined,
+                undefined,
+                true,
+              ),
+          );
+        } else {
+          // take to clock game
+          // clock game will check flag to show completion and stop being interactible
+          this.moveLocation("ClockPuzzle", false);
+        }
+      },
+      undefined,
+      null,
+      743,
+      75,
+    );
 
     //tripped bot
     const hintStorage = () => {
@@ -93,6 +121,8 @@ export class BotOffice extends BaseScene {
         hintStorage,
         undefined,
         "hinted_storage",
+        576,
+        837,
       );
     }
 
@@ -113,6 +143,10 @@ export class BotOffice extends BaseScene {
             },
           );
         },
+        undefined,
+        false,
+        576,
+        837,
       );
     }
 
@@ -147,6 +181,10 @@ export class BotOffice extends BaseScene {
                   },
                 );
               },
+              undefined,
+              false,
+              576,
+              837,
             );
             this.vidtool.vidSequence(
               ["assets/prototype_videos/attempt_steal_pass.mp4"],

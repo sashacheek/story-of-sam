@@ -145,7 +145,7 @@ export class ClockPuzzle extends BaseScene {
               ],
               () => {
                 this.registry.set("tripped_bot", true);
-                this.moveLocation("BotOffice");
+                this.moveLocation("BotOffice", false);
               },
             );
           }
@@ -155,7 +155,7 @@ export class ClockPuzzle extends BaseScene {
 
     this.buttontool.makeButton(
       "credits_to_menu",
-      () => this.moveLocation("BotOffice"),
+      () => this.moveLocation("BotOffice", false),
       1,
     );
   }

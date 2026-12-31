@@ -94,18 +94,6 @@ export class Preloader extends Scene {
       "navigation_buttons/engineer_to_rear.png",
     );
     this.load.image("rear_to_main", "navigation_buttons/rear_to_main.PNG");
-    // this.load.image(
-    //   "rear_to_engineer",
-    //   "navigation_buttons/rear_to_engineer.PNG",
-    // );
-    // this.load.image(
-    //   "rear_to_storage",
-    //   "navigation_buttons/rear_to_storage.PNG",
-    // );
-    // this.load.image(
-    //   "rear_to_storage_draggable",
-    //   "navigation_buttons/rear_to_storage_draggable.PNG",
-    // );
 
     this.load.image("bo_to_main", "navigation_buttons/bo_to_main.PNG");
     this.load.image("main_to_rear", "navigation_buttons/main_to_rear.PNG");
@@ -212,11 +200,14 @@ export class Preloader extends Scene {
 
     // sounds
     this.load.audio("keyboard", "audio/keyboard3.mp3");
+    this.load.audio("keyboard_key", "audio/keyboard_key.mp3");
+    this.load.audio("keycard_allow", "audio/keycard_allow.mp3");
+    this.load.audio("keycard_deny", "audio/keycard_deny.mp3");
   }
 
   create() {
     // DEBUG
-    this.registry.set("skipIntro", false);
+    this.registry.set("skipIntro", true);
     this.registry.set("skipPhaseOne", false);
     this.registry.set("noMusic", true);
 
