@@ -1,207 +1,434 @@
 import * as SceneState from "../support/SceneState";
 import * as uitool from "./UITool";
 
-function animateText(target, speedInMs = 24, delayMs = 100) {
-  // start audio
-  // this.load.audio("bgm", "assets/audio/music.mp3");
-  const audio = SceneState.getScene().sound.add("keyboard", {
-    loop: true,
-    volume: 0.2,
-  });
-  audio.play();
+let dialogueGeneration = 0;
+let activeSession = null;
 
-  // this.music = this.sound.add("bgm", {
-  //   loop: true,
-  //   volume: 0.2,
-  // });
-  // this.music.play();
+function cleanUpText(scene) {
+  let disposed = false;
+  const cleanups = [];
 
-  let message = target.text;
+  const add = (fn) => {
+    if (disposed) {
+      try {
+        fn();
+      } catch {}
+      return;
+    }
+    cleanups.push(fn);
+  };
 
-  const invisibleMessage = message.replace(/[^ ]/g, " "); // keeps spaces
-  target.text = "";
+  const dispose = () => {
+    if (disposed) return;
+    disposed = true;
 
-  let visibleText = "";
-  const scene = target.scene;
-  if (!scene) {
-    console.warn("animateText: target has no scene");
-    target.text = message;
-    audio.destroy();
-    return Promise.resolve();
-  }
+    while (cleanups.length > 0) {
+      const fn = cleanups.pop();
+      try {
+        fn();
+      } catch {
+        // Ignore teardown errors during scene/UI shutdown
+      }
+    }
+  };
 
-  let finished = false;
-  let started = false;
-  let timer = null;
+  const onShutdown = () => dispose();
+  scene?.events?.once("shutdown", onShutdown);
+  add(() => scene?.events?.off("shutdown", onShutdown));
 
-  return new Promise((resolve) => {
-    // delayed start for fade-in or timing
-    const delayedStart = scene.time.delayedCall(delayMs, () => {
-      started = true;
-
-      timer = scene.time.addEvent({
-        delay: speedInMs,
-        loop: true,
-        callback: () => {
-          if (!target || !target.scene) {
-            timer.destroy();
-            finished = true;
-            audio.destroy();
-            return resolve();
-          }
-          // show background img
-          visibleText += message[visibleText.length];
-          target.text =
-            visibleText + invisibleMessage.substring(visibleText.length);
-
-          if (visibleText.length >= message.length) {
-            timer.destroy();
-            finished = true;
-            audio.destroy();
-            resolve();
-          }
-        },
-      });
-    });
-
-    // attach skipText immediately
-    target.skipText = () => {
-      if (finished || !started) return; // ignore clicks before timer starts
-      if (timer) timer.destroy();
-      target.text = message;
-      finished = true;
-      audio.destroy();
-      resolve();
-    };
-  });
+  return {
+    add,
+    dispose,
+    isDisposed: () => disposed,
+  };
 }
 
-function showContinue() {
-  let text = "Click Anywhere To Continue";
-  SceneState.getScene().continueText = SceneState.getScene().add.text(
-    650,
-    745,
-    text,
-    {
+function startDialogueSession(scene, onComplete) {
+  if (activeSession) {
+    activeSession.dispose();
+    activeSession = null;
+  }
+
+  const generation = ++dialogueGeneration;
+  const disposer = cleanUpText(scene);
+
+  const isCurrent = () =>
+    !disposer.isDisposed() &&
+    generation === dialogueGeneration &&
+    SceneState.getScene() === scene;
+
+  const trackTimer = (timer) => {
+    if (!timer) return timer;
+    disposer.add(() => {
+      timer.remove(false);
+      timer.destroy();
+    });
+    return timer;
+  };
+
+  const trackObject = (obj) => {
+    if (!obj) return obj;
+    disposer.add(() => {
+      scene?.tweens?.killTweensOf(obj);
+      if (typeof obj.destroy === "function") obj.destroy();
+    });
+    return obj;
+  };
+
+  const trackAudio = (sound) => {
+    if (!sound) return sound;
+    disposer.add(() => {
+      try {
+        sound.stop();
+        sound.destroy();
+      } catch {}
+    });
+    return sound;
+  };
+
+  const trackInput = (eventName, handler) => {
+    scene?.input?.on(eventName, handler);
+    disposer.add(() => scene?.input?.off(eventName, handler));
+  };
+
+  const session = {
+    isCurrent,
+    trackTimer,
+    trackObject,
+    trackAudio,
+    trackInput,
+    dispose: () => {
+      disposer.dispose();
+      if (activeSession === session) {
+        activeSession = null;
+      }
+    },
+    finishSession: () => {
+      disposer.dispose();
+      if (activeSession === session) {
+        activeSession = null;
+      }
+      if (onComplete) onComplete();
+    },
+  };
+
+  activeSession = session;
+  return session;
+}
+
+function removeContinue(scene = SceneState.getScene()) {
+  if (!scene) return;
+
+  if (scene.continueTimer) {
+    scene.continueTimer.remove(false);
+    scene.continueTimer.destroy();
+    scene.continueTimer = null;
+  }
+
+  if (scene.continueText) {
+    scene.tweens.killTweensOf(scene.continueText);
+    scene.continueText.destroy();
+    scene.continueText = null;
+  }
+}
+
+function showContinue(session) {
+  const scene = SceneState.getScene();
+  if (!scene || !session?.isCurrent()) return;
+
+  removeContinue(scene);
+
+  const continueText = scene.add
+    .text(650, 745, "Click Anywhere To Continue", {
       fontFamily: "Walter Turncoat",
       fontSize: 48,
       color: "black",
       padding: { x: 10, y: 5 },
       strokeThickness: 10,
       align: "right",
-    },
-  );
+    })
+    .setDepth(102);
 
-  SceneState.getScene().tweens.add({
-    targets: SceneState.getScene().continueText,
+  scene.continueText = continueText;
+
+  scene.tweens.add({
+    targets: continueText,
     alpha: { from: 0, to: 1 },
     ease: "Sine.InOut",
     duration: 900,
     repeat: -1,
     yoyo: true,
   });
+
+  session.trackObject({
+    destroy: () => {
+      if (scene.continueText === continueText) {
+        scene.continueText = null;
+      }
+      scene.tweens?.killTweensOf(continueText);
+      continueText.destroy();
+    },
+  });
 }
 
-function removeContinue() {
-  if (SceneState.getScene().continueText) {
-    SceneState.getScene().continueText.destroy();
-  }
-  if (SceneState.getScene().continueTimer) {
-    SceneState.getScene().continueTimer.destroy();
-  }
-}
+function createTimer(session, isLineActive) {
+  const scene = SceneState.getScene();
+  if (!scene || !session?.isCurrent()) return;
 
-function createTimer() {
-  SceneState.getScene().continueTimer = SceneState.getScene().time.delayedCall(
+  removeContinue(scene);
+
+  const continueTimer = scene.time.delayedCall(
     5000,
-    showContinue,
+    () => {
+      if (scene.continueTimer === continueTimer) {
+        scene.continueTimer = null;
+      }
+      if (!session.isCurrent() || !isLineActive()) return;
+      showContinue(session);
+    },
     [],
-    SceneState.getScene(),
+    scene,
   );
+
+  scene.continueTimer = continueTimer;
+
+  session.trackTimer({
+    remove: (dispatch) => continueTimer.remove(dispatch),
+    destroy: () => {
+      if (scene.continueTimer === continueTimer) {
+        scene.continueTimer = null;
+      }
+      continueTimer.destroy();
+    },
+  });
+}
+
+function animateText(target, session, speedInMs = 36, delayMs = 100) {
+  const scene = target?.scene ?? SceneState.getScene();
+  const message = target.text;
+  const invisibleMessage = message.replace(/[^ ]/g, " ");
+  target.text = "";
+
+  if (!scene || !session?.isCurrent()) {
+    target.text = message;
+    return Promise.resolve();
+  }
+
+  let lineCleanedUp = false;
+  let finished = false;
+  let started = false;
+  let timer = null;
+  let delayedStart = null;
+  let audio = null;
+
+  const stopLineTimers = () => {
+    if (delayedStart) {
+      delayedStart.remove(false);
+      delayedStart = null;
+    }
+    if (timer) {
+      timer.destroy();
+      timer = null;
+    }
+  };
+
+  const stopLineAudio = () => {
+    if (!audio) return;
+    const currentAudio = audio;
+    audio = null;
+    try {
+      currentAudio.stop();
+      currentAudio.destroy();
+    } catch {}
+  };
+
+  const cleanupLine = () => {
+    if (lineCleanedUp) return;
+    lineCleanedUp = true;
+    stopLineTimers();
+    stopLineAudio();
+  };
+
+  session.trackAudio({
+    stop: () => {},
+    destroy: cleanupLine,
+  });
+
+  try {
+    audio = scene.sound?.add("keyboard", { loop: true, volume: 0.2 }) ?? null;
+    audio?.play();
+  } catch {
+    audio = null;
+  }
+
+  let visibleText = "";
+
+  return new Promise((resolve) => {
+    const finish = (completeText = false) => {
+      if (finished) return;
+      finished = true;
+      cleanupLine();
+      if (completeText && target?.scene) {
+        target.text = message;
+      }
+      resolve();
+    };
+
+    delayedStart = scene.time.delayedCall(delayMs, () => {
+      if (!session.isCurrent()) {
+        finish(false);
+        return;
+      }
+      started = true;
+
+      timer = scene.time.addEvent({
+        delay: speedInMs,
+        loop: true,
+        callback: () => {
+          if (!session.isCurrent() || !target || !target.scene) {
+            finish(false);
+            return;
+          }
+
+          visibleText += message[visibleText.length];
+          target.text =
+            visibleText + invisibleMessage.substring(visibleText.length);
+
+          if (visibleText.length >= message.length) {
+            finish(true);
+          }
+        },
+      });
+    });
+
+    target.skipText = () => {
+      if (finished || !started || !session.isCurrent()) return;
+      finish(true);
+    };
+  });
 }
 
 function frozenText(text, onClose) {
-  uitool.hideTexts();
-  SceneState.getScene().registry.set("frozen", true);
+  const scene = SceneState.getScene();
+  if (!scene) return;
 
-  const text_bg = SceneState.getScene()
-    .add.image(960, 920, "text_bar_trimmed")
+  const session = startDialogueSession(scene, () => {
+    scene.registry.set("frozen", false);
+    uitool.unhideTexts();
+    if (onClose) onClose();
+  });
+
+  removeContinue(scene);
+  uitool.hideTexts();
+  scene.registry.set("frozen", true);
+
+  const textBg = scene.add
+    .image(960, 920, "text_bar_trimmed")
     .setScale(0.9)
     .setDepth(100);
 
-  const textObj = SceneState.getScene()
-    .add.text(130, 850, text, {
+  const textObj = scene.add
+    .text(130, 850, text, {
       fontFamily: "Walter Turncoat",
       fontSize: 48,
       color: "black",
     })
     .setDepth(101);
 
-  SceneState.getScene().tweens.add({
-    targets: text_bg,
+  session.trackObject(textBg);
+  session.trackObject(textObj);
+
+  scene.tweens.add({
+    targets: textBg,
     scale: 1,
     ease: "Power2",
     duration: 100,
   });
 
   let finished = false;
-  animateText(textObj).then(() => {
+  let closing = false;
+
+  animateText(textObj, session).then(() => {
+    if (!session.isCurrent() || closing) return;
     finished = true;
-    createTimer();
+    createTimer(session, () => finished && !closing && session.isCurrent());
   });
 
   const clickHandler = () => {
+    if (!session.isCurrent() || closing) return;
+
     if (!finished) {
-      textObj.skipText();
-    } else {
-      removeContinue();
-      SceneState.getScene().input.off("pointerdown", clickHandler);
-
-      SceneState.getScene().tweens.add({
-        targets: textObj,
-        scale: 0.9,
-        x: 220,
-        duration: 100,
-        ease: "Power2",
-        onComplete: function () {
-          textObj.destroy();
-        },
-      });
-
-      if (text_bg) {
-        SceneState.getScene().tweens.add({
-          targets: text_bg,
-          scale: 0.9,
-          duration: 100,
-          ease: "Power2",
-          onComplete: () => {
-            text_bg.destroy();
-            SceneState.getScene().registry.set("frozen", false);
-            uitool.unhideTexts();
-
-            if (onClose) onClose();
-          },
-        });
-      }
+      textObj.skipText?.();
+      return;
     }
+
+    closing = true;
+    removeContinue(scene);
+    scene.input.off("pointerdown", clickHandler);
+
+    let pendingTweens = 2;
+    const onTweenDone = () => {
+      pendingTweens -= 1;
+      if (pendingTweens <= 0) {
+        session.finishSession();
+      }
+    };
+
+    scene.tweens.add({
+      targets: textObj,
+      scale: 0.9,
+      x: 220,
+      duration: 100,
+      ease: "Power2",
+      onComplete: () => {
+        textObj.destroy();
+        onTweenDone();
+      },
+    });
+
+    scene.tweens.add({
+      targets: textBg,
+      scale: 0.9,
+      duration: 100,
+      ease: "Power2",
+      onComplete: () => {
+        textBg.destroy();
+        onTweenDone();
+      },
+    });
   };
 
-  SceneState.getScene().input.on("pointerdown", clickHandler);
+  session.trackInput("pointerdown", clickHandler);
 }
 
 function frozenTexts(texts, action = null, executeAtEnd = false) {
+  const scene = SceneState.getScene();
+  if (!scene || !Array.isArray(texts) || texts.length === 0) return;
+
+  const session = startDialogueSession(scene, () => {
+    scene.registry.set("frozen", false);
+    uitool.unhideTexts();
+    if (action && executeAtEnd) {
+      action();
+    }
+  });
+
   let btn = null;
   let index = 0;
-  let text_bg = null;
+  let textBg = null;
 
   const showNext = () => {
-    removeContinue();
-    if (index == texts.length - 1) {
-      if (action && !executeAtEnd) {
-        btn = action();
-        if (btn && typeof btn.setScale === "function") {
+    if (!session.isCurrent()) return;
+
+    removeContinue(scene);
+
+    if (index === texts.length - 1 && action && !executeAtEnd) {
+      btn = action();
+      if (btn) {
+        session.trackObject(btn);
+        if (typeof btn.setScale === "function") {
           btn.setScale(0.9);
-          SceneState.getScene().tweens.add({
+          scene.tweens.add({
             targets: btn,
             scale: 1,
             duration: 100,
@@ -211,28 +438,27 @@ function frozenTexts(texts, action = null, executeAtEnd = false) {
     }
 
     if (index >= texts.length) {
-      SceneState.getScene().registry.set("frozen", false);
-      uitool.unhideTexts();
+      const finishClose = () => {
+        session.finishSession();
+      };
 
-      if (text_bg) {
-        SceneState.getScene().tweens.add({
-          targets: text_bg,
+      if (textBg) {
+        scene.tweens.add({
+          targets: textBg,
           scale: 0.9,
           duration: 100,
           onComplete: () => {
-            text_bg.destroy();
-
-            // 2. Video Sequence Behavior: Only trigger progression after the layout completely closes
-            if (action && executeAtEnd) {
-              action();
-            }
+            textBg.destroy();
+            textBg = null;
+            finishClose();
           },
         });
+      } else {
+        finishClose();
       }
 
-      // Cleanly dismiss and fade out the puzzle button if the user chose to click away instead
       if (btn && typeof btn.destroy === "function") {
-        SceneState.getScene().tweens.add({
+        scene.tweens.add({
           targets: btn,
           scale: 0.9,
           duration: 100,
@@ -242,56 +468,64 @@ function frozenTexts(texts, action = null, executeAtEnd = false) {
       return;
     }
 
-    SceneState.getScene().registry.set("frozen", true);
+    scene.registry.set("frozen", true);
     uitool.hideTexts();
 
-    if (!text_bg) {
-      text_bg = SceneState.getScene().add.image(960, 920, "text_bar_trimmed");
-      text_bg.setScale(0.9).setDepth(100);
-      SceneState.getScene().tweens.add({
-        targets: text_bg,
+    if (!textBg) {
+      textBg = scene.add.image(960, 920, "text_bar_trimmed");
+      textBg.setScale(0.9).setDepth(100);
+      session.trackObject(textBg);
+      scene.tweens.add({
+        targets: textBg,
         scale: 1,
         duration: 100,
       });
     }
 
-    const textObj = SceneState.getScene()
-      .add.text(130, 850, texts[index], {
+    const textObj = scene.add
+      .text(130, 850, texts[index], {
         fontFamily: "Walter Turncoat",
         fontSize: 48,
         color: "black",
       })
       .setDepth(101);
 
+    session.trackObject(textObj);
+
     let finished = false;
-    animateText(textObj).then(() => {
+    let advancing = false;
+
+    animateText(textObj, session).then(() => {
+      if (!session.isCurrent() || advancing) return;
       finished = true;
-      createTimer();
+      createTimer(session, () => finished && !advancing && session.isCurrent());
     });
 
     const clickHandler = () => {
-      if (!finished) {
-        textObj.skipText();
-        if (index != 0) {
-          finished = true;
-        }
-      } else {
-        SceneState.getScene().input.off("pointerdown", clickHandler);
+      if (!session.isCurrent() || advancing) return;
 
-        SceneState.getScene().tweens.add({
-          targets: textObj,
-          alpha: 0,
-          duration: 100,
-          onComplete: () => {
-            textObj.destroy();
-            index++;
-            showNext();
-          },
-        });
+      if (!finished) {
+        textObj.skipText?.();
+        return;
       }
+
+      advancing = true;
+      removeContinue(scene);
+      scene.input.off("pointerdown", clickHandler);
+
+      scene.tweens.add({
+        targets: textObj,
+        alpha: 0,
+        duration: 100,
+        onComplete: () => {
+          textObj.destroy();
+          index++;
+          showNext();
+        },
+      });
     };
 
-    SceneState.getScene().input.on("pointerdown", clickHandler);
+    session.trackInput("pointerdown", clickHandler);
   };
 
   showNext();
