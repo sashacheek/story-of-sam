@@ -23,21 +23,16 @@ export class MainHallway extends BaseScene {
     // access denied
     const accessDenied = () => {
       let text = "(Sam): I don't have the access to go in there.";
-      if (!this.registry.get("shown_access_denied")) {
-        this.registry.set("shown_access_denied", true);
-        this.vidtool.vidText("assets/prototype_videos/sample_video.mp4", text);
-      } else {
-        const audio = this.sound.add("keycard_deny", {
-          volume: 0.4,
+      const audio = this.sound.add("keycard_deny", {
+        volume: 0.4,
+      });
+      audio.once("complete", (soundInstance) => {
+        this.time.delayedCall(300, () => {
+          this.texttool.frozenText(text);
         });
-        audio.once("complete", (soundInstance) => {
-          this.time.delayedCall(300, () => {
-            this.texttool.frozenText(text);
-          });
-        });
+      });
 
-        audio.play();
-      }
+      audio.play();
     };
 
     this.createBase("main_hallway", "Main Corridor");
